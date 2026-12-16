@@ -1,0 +1,236 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  /* Light Mode — Crisp Studio White & Royal Cobalt Sapphire */
+  --bg-base: #f8fafc;
+  --bg-elevated: #ffffff;
+  --bg-surface: #ffffff;
+  --bg-glass: rgba(255, 255, 255, 0.9);
+  --bg-inset: #f1f5f9;
+  --bg-pill: #f1f5f9;
+  --bg-code: #0f172a;
+
+  --text-primary: #0f172a;
+  --text-secondary: #334155;
+  --text-muted: #64748b;
+  --border-subtle: #e2e8f0;
+  --border-strong: #cbd5e1;
+
+  --color-primary: 37 99 235;      /* Royal Sapphire #2563EB */
+  --color-secondary: 3 105 161;    /* Deep Ocean #0369A1 */
+  --color-accent: 217 119 6;       /* Rich Amber #D97706 */
+  --color-aurora: 37 99 235;
+
+  --accent-primary: #2563eb;
+  --accent-primary-soft: rgba(37, 99, 235, 0.08);
+  --accent-primary-border: rgba(37, 99, 235, 0.24);
+
+  --accent-secondary: #0369a1;
+  --accent-secondary-soft: rgba(3, 105, 161, 0.08);
+  --accent-secondary-border: rgba(3, 105, 161, 0.22);
+
+  --accent-amber: #b45309;
+  --accent-emerald: #059669;
+  --accent-rose: #dc2626;
+
+  --btn-bg: #2563eb;
+  --btn-bg-hover: #1d4ed8;
+  --btn-shadow: 0 10px 24px -8px rgba(37, 99, 235, 0.42);
+
+  --shadow-card: 0 12px 32px -18px rgba(15, 23, 42, 0.12), 0 1px 3px rgba(15, 23, 42, 0.04);
+  --glow-spotlight: rgba(37, 99, 235, 0.055);
+}
+
+html.dark {
+  /* Dark Mode — Deep Obsidian Zinc & Crisp Sapphire Blue */
+  --bg-base: #09090b;
+  --bg-elevated: #111114;
+  --bg-surface: #111114;
+  --bg-glass: rgba(17, 17, 20, 0.88);
+  --bg-inset: #18181d;
+  --bg-pill: #1f1f26;
+  --bg-code: #0c0c0f;
+
+  --text-primary: #fafafa;
+  --text-secondary: #d4d4d8;
+  --text-muted: #a1a1aa;
+  --border-subtle: rgba(255, 255, 255, 0.085);
+  --border-strong: rgba(255, 255, 255, 0.16);
+
+  --color-primary: 59 130 246;     /* Sapphire Blue #3B82F6 */
+  --color-secondary: 147 197 253;  /* Soft Ice Blue #93C5FD */
+  --color-accent: 251 191 36;      /* Rich Gold #FBBF24 */
+  --color-aurora: 96 165 250;
+
+  --accent-primary: #60a5fa;
+  --accent-primary-soft: rgba(59, 130, 246, 0.12);
+  --accent-primary-border: rgba(59, 130, 246, 0.28);
+
+  --accent-secondary: #93c5fd;
+  --accent-secondary-soft: rgba(147, 197, 253, 0.1);
+  --accent-secondary-border: rgba(147, 197, 253, 0.24);
+
+  --accent-amber: #fbbf24;
+  --accent-emerald: #34d399;
+  --accent-rose: #f87171;
+
+  --btn-bg: #2563eb;
+  --btn-bg-hover: #3b82f6;
+  --btn-shadow: 0 12px 28px -8px rgba(37, 99, 235, 0.5);
+
+  --shadow-card: 0 20px 48px -24px rgba(0, 0, 0, 0.78), 0 1px 0 0 rgba(255, 255, 255, 0.03) inset;
+  --glow-spotlight: rgba(59, 130, 246, 0.075);
+}
+
+@layer base {
+  html {
+    background-color: var(--bg-base);
+    color: var(--text-primary);
+    font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+    scroll-behavior: auto; /* Lenis controls smooth scrolling */
+  }
+
+  body {
+    background-color: var(--bg-base);
+    color: var(--text-primary);
+    overflow-x: clip;
+    transition: background-color 0.3s ease, color 0.3s ease;
+  }
+
+  h1, h2, h3, h4 {
+    font-family: 'Space Grotesk', system-ui, sans-serif;
+    letter-spacing: -0.025em;
+  }
+
+  *:focus-visible {
+    outline: 2px solid var(--accent-primary);
+    outline-offset: 3px;
+  }
+}
+
+/* Unified Section Rhythm & Container Alignment */
+.section-shell {
+  @apply relative py-7 sm:py-8 lg:py-10;
+}
+
+.section-container {
+  @apply mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8;
+}
+
+.section-header {
+  @apply mb-5 flex flex-col justify-between gap-3 sm:mb-6 md:flex-row md:items-end;
+}
+
+/* Crisp Architectural Surfaces */
+.glass-panel {
+  background: var(--bg-glass);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid var(--border-subtle);
+  box-shadow: var(--shadow-card);
+}
+
+@keyframes starTwinkle {
+  0%, 100% { opacity: 0.22; }
+  50% { opacity: 0.78; }
+}
+
+.star-twinkle-a {
+  animation: starTwinkle 3.2s ease-in-out infinite;
+}
+
+.star-twinkle-b {
+  animation: starTwinkle 4.4s ease-in-out 1.1s infinite;
+}
+
+.star-twinkle-c {
+  animation: starTwinkle 5.6s ease-in-out 2.2s infinite;
+}
+
+.surface-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  box-shadow: var(--shadow-card);
+  transition: border-color 0.25s ease, transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s ease;
+}
+
+.surface-card:hover {
+  border-color: var(--border-strong);
+}
+
+.card-inset {
+  background: var(--bg-inset);
+  border: 1px solid var(--border-subtle);
+}
+
+.pill-tag {
+  background: var(--bg-pill);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-secondary);
+}
+
+.code-surface {
+  background: var(--bg-code);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: #e2e8f0;
+}
+
+.accent-badge {
+  background: var(--accent-primary-soft);
+  border: 1px solid var(--accent-primary-border);
+  color: var(--accent-primary);
+}
+
+.sage-badge {
+  background: rgba(16, 185, 129, 0.1);
+  border: 1px solid rgba(16, 185, 129, 0.26);
+  color: var(--accent-emerald);
+}
+
+.btn-primary {
+  background-color: var(--btn-bg);
+  color: #ffffff;
+  box-shadow: var(--btn-shadow);
+  transition: background-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.btn-primary:hover {
+  background-color: var(--btn-bg-hover);
+}
+
+/* Subtle dot matrix */
+.dot-grid {
+  background-image: radial-gradient(var(--border-subtle) 1px, transparent 1px);
+  background-size: 26px 26px;
+}
+
+/* Clean high-contrast focal accent for editorial headings */
+.text-aurora-gradient {
+  color: var(--accent-primary);
+}
+
+/* Custom subtle scrollbars */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(100, 116, 139, 0.35);
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(37, 99, 235, 0.6);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
