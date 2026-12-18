@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import { Activity, ArrowUpRight, GitBranch, Github, Star } from 'lucide-react';
 import { fetchJson } from '../lib/api';
-import type { GitHubTelemetry } from '../types/portfolio';
+import type { GitHubRepo, GitHubTelemetry } from '../types/portfolio';
 
 const langColorMap: Record<string, string> = {
   TypeScript: '#3178c6',
@@ -19,6 +19,14 @@ const langColorMap: Record<string, string> = {
 };
 
 const repoDescriptionOverrides: Record<string, string> = {
+  portfolio_frontend:
+    'Interactive software engineering portfolio built with React 18, TypeScript, Tailwind CSS, Framer Motion, GSAP, Lenis & Three.js.',
+  portfolio_backend:
+    'Express and TypeScript REST API powering the portfolio with Prisma ORM, PostgreSQL + JSON fallback & cached GitHub telemetry.',
+  AVBrothers_Frontend:
+    'AV Brothers clothing e-commerce Next.js 15 Customer Storefront & Admin web apps with shared @av/ui & Zod validation.',
+  AVBrothers_Backend:
+    'AV Brothers NestJS 10 REST API, Prisma ORM, PostgreSQL & BullMQ background job worker powering the e-commerce platform.',
   ShiftEase_Vendor:
     'Multi-role Flutter operations app (Provider, Driver, Worker & Admin) for ShiftEase using BLoC, Dio, GoRouter & Socket.IO.',
   ShiftEase_Customer:
@@ -28,6 +36,56 @@ const repoDescriptionOverrides: Record<string, string> = {
   Backend:
     'Modular Express & TypeScript backend (/api/v1) for the ShiftEase platform with 41 Prisma models, PostgreSQL, Redis & Jest.',
 };
+
+function buildShowcaseRepos(repos: GitHubRepo[]): GitHubRepo[] {
+  const byName = new Map(repos.map((r) => [r.name, r]));
+  const avBase = byName.get('AVBrothers') ?? byName.get('AVBrothers_Frontend') ?? byName.get('AVBrothers_Backend');
+  const pf = byName.get('portfolio_frontend');
+  const pb = byName.get('portfolio_backend');
+
+  return [
+    {
+      id: pf?.id ?? 101,
+      name: 'portfolio_frontend',
+      description: repoDescriptionOverrides.portfolio_frontend,
+      html_url: pf?.html_url ?? 'https://github.com/Aakash9236/portfolio_frontend',
+      language: pf?.language ?? 'TypeScript',
+      stargazers_count: pf?.stargazers_count ?? 0,
+      forks_count: pf?.forks_count ?? 0,
+      updated_at: pf?.updated_at ?? '2026-12-17T00:00:00Z',
+    },
+    {
+      id: pb?.id ?? 102,
+      name: 'portfolio_backend',
+      description: repoDescriptionOverrides.portfolio_backend,
+      html_url: pb?.html_url ?? 'https://github.com/Aakash9236/portfolio_backend',
+      language: pb?.language ?? 'TypeScript',
+      stargazers_count: pb?.stargazers_count ?? 0,
+      forks_count: pb?.forks_count ?? 0,
+      updated_at: pb?.updated_at ?? '2026-12-17T00:00:00Z',
+    },
+    {
+      id: 103,
+      name: 'AVBrothers_Frontend',
+      description: repoDescriptionOverrides.AVBrothers_Frontend,
+      html_url: 'https://github.com/Aakash9236/AVBrothers/tree/main/apps/storefront',
+      language: 'TypeScript',
+      stargazers_count: avBase?.stargazers_count ?? 0,
+      forks_count: avBase?.forks_count ?? 0,
+      updated_at: avBase?.updated_at ?? '2026-12-12T00:00:00Z',
+    },
+    {
+      id: 104,
+      name: 'AVBrothers_Backend',
+      description: repoDescriptionOverrides.AVBrothers_Backend,
+      html_url: 'https://github.com/Aakash9236/AVBrothers/tree/main/apps/backend',
+      language: 'TypeScript',
+      stargazers_count: avBase?.stargazers_count ?? 0,
+      forks_count: avBase?.forks_count ?? 0,
+      updated_at: avBase?.updated_at ?? '2026-12-12T00:00:00Z',
+    },
+  ];
+}
 
 const fallbackTelemetry: GitHubTelemetry = {
   source: 'curated-cache',
@@ -39,48 +97,7 @@ const fallbackTelemetry: GitHubTelemetry = {
     followers: 4,
     following: 2,
   },
-  pinnedRepos: [
-    {
-      id: 1,
-      name: 'ShiftEase_Vendor',
-      description: repoDescriptionOverrides.ShiftEase_Vendor,
-      html_url: 'https://github.com/Aakash9236/ShiftEase_Vendor',
-      language: 'Dart',
-      stargazers_count: 0,
-      forks_count: 0,
-      updated_at: '2026-12-14T00:00:00Z',
-    },
-    {
-      id: 2,
-      name: 'ShiftEase_Customer',
-      description: repoDescriptionOverrides.ShiftEase_Customer,
-      html_url: 'https://github.com/Aakash9236/ShiftEase_Customer',
-      language: 'Dart',
-      stargazers_count: 0,
-      forks_count: 0,
-      updated_at: '2026-12-14T00:00:00Z',
-    },
-    {
-      id: 3,
-      name: 'AVBrothers',
-      description: repoDescriptionOverrides.AVBrothers,
-      html_url: 'https://github.com/Aakash9236/AVBrothers',
-      language: 'TypeScript',
-      stargazers_count: 0,
-      forks_count: 0,
-      updated_at: '2026-12-12T00:00:00Z',
-    },
-    {
-      id: 4,
-      name: 'Backend',
-      description: repoDescriptionOverrides.Backend,
-      html_url: 'https://github.com/Aakash9236/Backend',
-      language: 'TypeScript',
-      stargazers_count: 0,
-      forks_count: 0,
-      updated_at: '2026-12-14T00:00:00Z',
-    },
-  ],
+  pinnedRepos: buildShowcaseRepos([]),
   latestRepos: [],
   languages: [
     { name: 'Dart', count: 6, percentage: 35 },
@@ -148,7 +165,7 @@ export function GitHubSection() {
             setData({
               source: 'direct-github-api',
               profile: u,
-              pinnedRepos: nonForks.slice(0, 4),
+              pinnedRepos: buildShowcaseRepos(nonForks),
               latestRepos: nonForks.slice(0, 6),
               languages: languages.length ? languages : fallbackTelemetry.languages,
               recentEvents: [],
@@ -178,7 +195,8 @@ export function GitHubSection() {
     return 'bg-[var(--bg-pill)]';
   });
 
-  const reposToDisplay = (data?.pinnedRepos?.length ? data.pinnedRepos : data?.latestRepos || []).slice(0, 4);
+  const showcase = buildShowcaseRepos([...(data?.pinnedRepos || []), ...(data?.latestRepos || [])]);
+  const reposToDisplay = showcase.slice(0, 4);
 
   return (
     <section id="github" className="section-shell">
