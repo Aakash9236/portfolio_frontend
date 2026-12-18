@@ -29,8 +29,71 @@ const repoDescriptionOverrides: Record<string, string> = {
     'Modular Express & TypeScript backend (/api/v1) for the ShiftEase platform with 41 Prisma models, PostgreSQL, Redis & Jest.',
 };
 
+const fallbackTelemetry: GitHubTelemetry = {
+  source: 'curated-cache',
+  profile: {
+    login: 'Aakash9236',
+    name: 'Aakash Kumar Gupta',
+    html_url: 'https://github.com/Aakash9236',
+    public_repos: 22,
+    followers: 4,
+    following: 2,
+  },
+  pinnedRepos: [
+    {
+      id: 1,
+      name: 'ShiftEase_Vendor',
+      description: repoDescriptionOverrides.ShiftEase_Vendor,
+      html_url: 'https://github.com/Aakash9236/ShiftEase_Vendor',
+      language: 'Dart',
+      stargazers_count: 0,
+      forks_count: 0,
+      updated_at: '2026-12-14T00:00:00Z',
+    },
+    {
+      id: 2,
+      name: 'ShiftEase_Customer',
+      description: repoDescriptionOverrides.ShiftEase_Customer,
+      html_url: 'https://github.com/Aakash9236/ShiftEase_Customer',
+      language: 'Dart',
+      stargazers_count: 0,
+      forks_count: 0,
+      updated_at: '2026-12-14T00:00:00Z',
+    },
+    {
+      id: 3,
+      name: 'AVBrothers',
+      description: repoDescriptionOverrides.AVBrothers,
+      html_url: 'https://github.com/Aakash9236/AVBrothers',
+      language: 'TypeScript',
+      stargazers_count: 0,
+      forks_count: 0,
+      updated_at: '2026-12-12T00:00:00Z',
+    },
+    {
+      id: 4,
+      name: 'Backend',
+      description: repoDescriptionOverrides.Backend,
+      html_url: 'https://github.com/Aakash9236/Backend',
+      language: 'TypeScript',
+      stargazers_count: 0,
+      forks_count: 0,
+      updated_at: '2026-12-14T00:00:00Z',
+    },
+  ],
+  latestRepos: [],
+  languages: [
+    { name: 'Dart', count: 6, percentage: 35 },
+    { name: 'TypeScript', count: 5, percentage: 29 },
+    { name: 'JavaScript', count: 3, percentage: 18 },
+    { name: 'Java', count: 3, percentage: 18 },
+  ],
+  recentEvents: [],
+  fetchedAt: new Date().toISOString(),
+};
+
 export function GitHubSection() {
-  const [data, setData] = useState<GitHubTelemetry | null>(null);
+  const [data, setData] = useState<GitHubTelemetry>(fallbackTelemetry);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -38,38 +101,63 @@ export function GitHubSection() {
 
     async function load() {
       try {
-        const res = await fetchJson<GitHubTelemetry>('/api/github');
-        if (active) setData(res);
-      } catch {
-        // Direct browser fallback to GitHub public API if backend is offline
-        try {
-          const [uRes, rRes] = await Promise.all([
-            fetch('https://api.github.com/users/Aakash9236'),
-            fetch('https://api.github.com/users/Aakash9236/repos?sort=updated&per_page=12'),
-          ]);
-          if (uRes.ok && rRes.ok) {
-            const u = await uRes.json();
-            const repos = await rRes.json();
-            if (active) {
-              setData({
-                source: 'direct-github-api',
-                profile: u,
-                pinnedRepos: repos.slice(0, 4),
-                latestRepos: repos.slice(0, 6),
-                languages: [
-                  { name: 'Dart', count: 5, percentage: 34 },
-                  { name: 'TypeScript', count: 4, percentage: 27 },
-                  { name: 'Go', count: 3, percentage: 20 },
-                  { name: 'Java', count: 3, percentage: 19 },
-                ],
-                recentEvents: [],
-                fetchedAt: new Date().toISOString(),
-              });
-            }
-          }
-        } catch {
-          // Ignore network block
+        const res = await fetchJson<GitHubTelemetry>('/api/github', { timeoutMs: 3500 });
+        if (active && res?.pinnedRepos?.length) {
+          setData(res);
+          return;
         }
+      } catch {
+        // Fallback directly to GitHub public API when backend is sleeping or offline
+      }
+
+      try {
+        const [uRes, rRes] = await Promise.all([
+          fetch('https://api.github.com/users/Aakash9236'),
+          fetch('https://api.github.com/users/Aakash9236/repos?sort=updated&per_page=30'),
+        ]);
+        if (uRes.ok && rRes.ok) {
+          const u = await uRes.json();
+          const allRepos = (await rRes.json()) as Array<{
+            id: number;
+            name: string;
+            description: string | null;
+            html_url: string;
+            homepage?: string | null;
+            language: string | null;
+            stargazers_count: number;
+            forks_count: number;
+            updated_at: string;
+            fork?: boolean;
+          }>;
+          const nonForks = allRepos.filter((r) => !r.fork);
+          const counts: Record<string, number> = {};
+          for (const r of nonForks) {
+            if (r.language) counts[r.language] = (counts[r.language] ?? 0) + 1;
+          }
+          const totalLangs = Object.values(counts).reduce((a, b) => a + b, 0) || 1;
+          const languages = Object.entries(counts)
+            .map(([name, count]) => ({
+              name,
+              count,
+              percentage: Math.round((count / totalLangs) * 100),
+            }))
+            .sort((a, b) => b.count - a.count)
+            .slice(0, 6);
+
+          if (active && nonForks.length) {
+            setData({
+              source: 'direct-github-api',
+              profile: u,
+              pinnedRepos: nonForks.slice(0, 4),
+              latestRepos: nonForks.slice(0, 6),
+              languages: languages.length ? languages : fallbackTelemetry.languages,
+              recentEvents: [],
+              fetchedAt: new Date().toISOString(),
+            });
+          }
+        }
+      } catch {
+        // Keep curated fallbackTelemetry rendered cleanly
       } finally {
         if (active) setLoading(false);
       }
