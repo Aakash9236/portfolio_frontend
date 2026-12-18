@@ -164,19 +164,19 @@ export function SolarSystemBackdrop() {
     <div
       ref={containerRef}
       aria-hidden="true"
-      className="pointer-events-none absolute -bottom-9 left-0 z-0 w-full max-w-[620px] select-none overflow-visible opacity-55 sm:-bottom-10 sm:opacity-75 lg:-bottom-10 lg:left-[12%] lg:opacity-95 xl:left-[16%]"
+      className="pointer-events-none absolute bottom-1 left-0 z-0 w-full max-w-[590px] select-none overflow-visible opacity-60 sm:bottom-2 sm:opacity-75 lg:bottom-2 lg:left-[8%] lg:opacity-95 xl:left-[12%]"
     >
-      {/* Static Soft Nebula Radial Wash (no expensive blur-3xl layer) */}
+      {/* Static Soft Nebula Radial Wash */}
       <div
-        className="absolute inset-4 rounded-full opacity-45 dark:opacity-65"
+        className="pointer-events-none absolute -inset-6 opacity-45 dark:opacity-65"
         style={{
           background:
-            'radial-gradient(ellipse at 48% 52%, rgba(245,158,11,0.18) 0%, rgba(59,130,246,0.14) 44%, rgba(99,102,241,0.08) 65%, transparent 78%)',
+            'radial-gradient(ellipse 68% 62% at 50% 50%, rgba(245,158,11,0.16) 0%, rgba(59,130,246,0.12) 42%, rgba(99,102,241,0.06) 60%, transparent 74%)',
         }}
       />
 
       <svg
-        viewBox="0 0 620 296"
+        viewBox="-24 -26 668 352"
         className="relative h-auto w-full overflow-visible"
         fill="none"
         xmlns="http://www.w3.org/2000/svg"

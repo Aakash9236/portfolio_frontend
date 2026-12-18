@@ -149,7 +149,7 @@ export function HeroSection({ onExploreProjects, onContact }: HeroSectionProps) 
   return (
     <section
       id="hero"
-      className="relative flex items-start overflow-x-clip pb-3 pt-20 sm:pb-4 sm:pt-24 lg:pb-4 lg:pt-24"
+      className="relative flex items-start pb-8 pt-20 sm:pb-10 sm:pt-24 lg:pb-12 lg:pt-24"
     >
       {mount3D && (
         <Suspense fallback={null}>
