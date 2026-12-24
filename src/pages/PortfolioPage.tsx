@@ -48,6 +48,7 @@ export function PortfolioPage() {
   const [activeSection, setActiveSection] = useState('hero');
   const [projects, setProjects] = useState(fallbackProjects);
   const [experiences, setExperiences] = useState(fallbackExperiences);
+  const [uniqueVisitors, setUniqueVisitors] = useState<number | null>(null);
   const [, setBooted] = useState(false);
 
   const lenisRef = useRef<Lenis | null>(null);
@@ -68,6 +69,29 @@ export function PortfolioPage() {
       .catch(() => {
         // Silently retain curated fallback data when running static-only
       });
+
+    let visitorId = '';
+    try {
+      visitorId = localStorage.getItem('akg-visitor-id') || '';
+      if (!visitorId) {
+        visitorId =
+          typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
+            ? crypto.randomUUID()
+            : `v-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+        localStorage.setItem('akg-visitor-id', visitorId);
+      }
+    } catch {
+      // Fallback gracefully when storage is restricted
+    }
+
+    fetchJson<{ count: number }>('/api/visitors/visit', {
+      method: 'POST',
+      body: JSON.stringify(visitorId ? { visitorId } : {}),
+    })
+      .then((res) => {
+        if (typeof res?.count === 'number') setUniqueVisitors(res.count);
+      })
+      .catch(() => undefined);
   }, []);
 
   useEffect(() => {
@@ -182,6 +206,7 @@ export function PortfolioPage() {
         <HeroSection
           onExploreProjects={() => scrollToSection('projects')}
           onContact={() => scrollToSection('contact')}
+          uniqueVisitors={uniqueVisitors}
         />
         <Suspense fallback={null}>
           <AboutJourneySection />

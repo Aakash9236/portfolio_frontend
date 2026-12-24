@@ -10,6 +10,7 @@ import {
   MapPin,
   Maximize2,
   Sparkles,
+  Users,
   X,
 } from 'lucide-react';
 import { apiUrl, trackEvent } from '../lib/api';
@@ -26,6 +27,7 @@ const HeroScene3D = lazy(() =>
 interface HeroSectionProps {
   onExploreProjects: () => void;
   onContact: () => void;
+  uniqueVisitors?: number | null;
 }
 
 const roles = [
@@ -82,7 +84,7 @@ const proofMetrics = [
   { value: '4 Domains', label: 'Sports · EdTech · HR · PropTech' },
 ];
 
-export function HeroSection({ onExploreProjects, onContact }: HeroSectionProps) {
+export function HeroSection({ onExploreProjects, onContact, uniqueVisitors }: HeroSectionProps) {
   const [roleIndex, setRoleIndex] = useState(0);
   const [selectedSport, setSelectedSport] = useState(sportsArenas[0]);
   const [selectedSlot, setSelectedSlot] = useState('19:00');
@@ -162,20 +164,40 @@ export function HeroSection({ onExploreProjects, onContact }: HeroSectionProps) 
       <div className="section-container relative z-10 grid items-start gap-8 lg:grid-cols-12 lg:gap-10">
         {/* Left Column: Engineering Identity & CTAs */}
         <div className="min-w-0 space-y-5 sm:space-y-6 lg:col-span-7">
-          <motion.div
-            initial={{ opacity: 0, y: 14 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5 }}
-            className="sage-badge inline-flex max-w-full flex-wrap items-center gap-2.5 rounded-full px-3.5 py-1.5 sm:px-4"
-          >
-            <span className="relative flex h-2 w-2 shrink-0">
-              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[var(--accent-emerald)] opacity-70" />
-              <span className="relative inline-flex h-2 w-2 rounded-full bg-[var(--accent-emerald)]" />
-            </span>
-            <span className="font-mono text-[10px] font-medium tracking-wide sm:text-xs">
-              1+ YRS PRODUCTION SDE • AVAILABLE FOR HIGH-IMPACT ROLES
-            </span>
-          </motion.div>
+          <div className="flex flex-wrap items-center gap-2.5">
+            <motion.div
+              initial={{ opacity: 0, y: 14 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5 }}
+              className="sage-badge inline-flex max-w-full flex-wrap items-center gap-2.5 rounded-full px-3.5 py-1.5 sm:px-4"
+            >
+              <span className="relative flex h-2 w-2 shrink-0">
+                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[var(--accent-emerald)] opacity-70" />
+                <span className="relative inline-flex h-2 w-2 rounded-full bg-[var(--accent-emerald)]" />
+              </span>
+              <span className="font-mono text-[10px] font-medium tracking-wide sm:text-xs">
+                1+ YRS PRODUCTION SDE • AVAILABLE FOR HIGH-IMPACT ROLES
+              </span>
+            </motion.div>
+
+            {typeof uniqueVisitors === 'number' && uniqueVisitors > 0 && (
+              <motion.div
+                initial={{ opacity: 0, y: 14 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.5, delay: 0.06 }}
+                title="Unique portfolio visitors"
+                className="pill-tag inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 font-mono text-[11px] shadow-sm sm:text-xs"
+              >
+                <Users className="h-3.5 w-3.5 text-[var(--accent-primary)]" />
+                <span className="font-semibold text-[var(--text-primary)]">
+                  {uniqueVisitors.toLocaleString()}
+                </span>
+                <span className="text-[var(--text-muted)]">
+                  {uniqueVisitors === 1 ? 'Unique Visitor' : 'Unique Visitors'}
+                </span>
+              </motion.div>
+            )}
+          </div>
 
           <div className="space-y-4">
             <div className="flex flex-col items-start gap-5 sm:flex-row sm:items-center sm:gap-6">
