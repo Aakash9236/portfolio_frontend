@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Download, Menu, Moon, Sun, X } from 'lucide-react';
+import { Download, Menu, Moon, Sun, Users, X } from 'lucide-react';
 import { apiUrl, trackEvent } from '../lib/api';
 
 interface NavbarProps {
@@ -8,6 +8,7 @@ interface NavbarProps {
   onToggleTheme: () => void;
   activeSection: string;
   onNavigate: (id: string) => void;
+  uniqueVisitors?: number | null;
 }
 
 const navItems = [
@@ -20,7 +21,7 @@ const navItems = [
   { id: 'contact', label: 'Contact' },
 ];
 
-export function Navbar({ theme, onToggleTheme, activeSection, onNavigate }: NavbarProps) {
+export function Navbar({ theme, onToggleTheme, activeSection, onNavigate, uniqueVisitors }: NavbarProps) {
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
 
@@ -99,6 +100,22 @@ export function Navbar({ theme, onToggleTheme, activeSection, onNavigate }: Navb
 
         {/* Actions */}
         <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+          {typeof uniqueVisitors === 'number' && uniqueVisitors > 0 && (
+            <div
+              title={`${uniqueVisitors.toLocaleString()} unique ${uniqueVisitors === 1 ? 'visitor' : 'visitors'}`}
+              className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 font-mono text-xs transition hover:border-[var(--border-strong)] sm:px-3"
+            >
+              <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--accent-emerald)]" />
+              <Users className="h-3.5 w-3.5 text-[var(--accent-primary)] xl:hidden" />
+              <span className="hidden text-[10px] uppercase tracking-wider text-[var(--text-muted)] xl:inline">
+                Visitors
+              </span>
+              <span className="font-semibold tabular-nums text-[var(--text-primary)]">
+                {uniqueVisitors.toLocaleString()}
+              </span>
+            </div>
+          )}
+
           <a
             href={apiUrl('/api/resume/download')}
             onClick={() => trackEvent('resume_download', '/navbar', 'resume_pdf')}

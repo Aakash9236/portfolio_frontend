@@ -200,13 +200,13 @@ export function PortfolioPage() {
         onToggleTheme={() => setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'))}
         activeSection={activeSection}
         onNavigate={scrollToSection}
+        uniqueVisitors={uniqueVisitors}
       />
 
       <main>
         <HeroSection
           onExploreProjects={() => scrollToSection('projects')}
           onContact={() => scrollToSection('contact')}
-          uniqueVisitors={uniqueVisitors}
         />
         <Suspense fallback={null}>
           <AboutJourneySection />
